@@ -1,4 +1,4 @@
-// 商机管理门户核心功能
+// 商机管理门户核心功能 - 简化版（移除邮件和Webhook功能）
 
 // 获取DOM元素
 const addBusinessBtn = document.getElementById('add-business-btn');
@@ -55,50 +55,53 @@ const businessAssignee = document.getElementById('business-assignee');
 const businessDeadline = document.getElementById('business-deadline');
 const businessDate = document.getElementById('business-date');
 
-// 时间检查定时器
-let deadlineCheckInterval = null;
-
 // 商机数据存储
 let businesses = [];
 let currentBusinessId = null;
 let pendingCompleteId = null;
 
-// 邮件接收者列表
-const emailRecipients = [
-    'zhoudingli.sh@chinatelecom.cn', // 周丁立
-    'cheny1.sh@chinatelecom.cn',     // 陈悦
-    'jiangye.sh@chinatelecom.cn',     // 蒋叶
-    'xubc@chinatelecom.cn',           // 徐博川
-    'shichunhui.sh@chinatelecom.cn',  // 施春辉
-    'gongluchao.sh@chinatelecom.cn',  // 龚路超
-    'xucong.sh@chinatelecom.cn',      // 许聪
-    'xiayulin.sh@chinatelecom.cn',    // 夏玉林
-    'yuxin.sh@chinatelecom.cn',       // 俞鑫
-    'dongchundi.sh@chinatelecom.cn',  // 董春弟
-    'zhudan.sh@chinatelecom.cn',      // 朱丹
-    'gd_shenyi.sh@chinatelecom.cn',   // 沈祎
-    'qianjunmin.sh@chinatelecom.cn',  // 钱军民
-    'gd_luhaolei.sh@chinatelecom.cn', // 陆浩雷
-    'zhangguanjin.sh@chinatelecom.cn',// 张冠津
-    'yuanye.sh@chinatelecom.cn',      // 袁烨
-    'xb31700159.sh@chinatelecom.cn',  // 徐斌
-    'shenhongwei.sh@chinatelecom.cn', // 沈宏伟
-    'zhoudf1@chinatelecom.cn',        // 周迪凡
-    'xud15@chinatelecom.cn',          // 徐诞
-    'zhangluxi.sh@chinatelecom.cn',   // 张卢希
-    'wumingming.sh@chinatelecom.cn',  // 吴明明
-    'wangj4.sh@chinatelecom.cn',      // 王健
-    'shenluyi.sh@chinatelecom.cn',    // 沈璐祎
-    'zhangf1.sh@chinatelecom.cn',     // 张帆-政企中心
-    'limingguang.sh@chinatelecom.cn', // 李明光
-    'panhui.sh@chinatelecom.cn',      // 潘辉
-    'gaoxuan.sh@chinatelecom.cn',     // 高璇
-    'yuyinying.sh@chinatelecom.cn',   // 俞胤颖
-    'wangyi.sh@chinatelecom.cn',      // 王壹
-    'yangpyx@chinatelecom.cn',        // 杨潘宇枭
-    'chenyumiao.sh@chinatelecom.cn',  // 陈育苗
-    'sunliang.sh@chinatelecom.cn'     // 孙亮
-];
+// API配置 - 自动检测当前域名
+const API_BASE_URL = window.location.origin;
+
+// Socket.io连接
+const socket = io(window.location.origin);
+
+// Socket.io事件监听
+socket.on('connect', () => {
+    console.log('Socket.io连接成功');
+});
+
+socket.on('disconnect', () => {
+    console.log('Socket.io连接断开');
+});
+
+// 接收数据更新事件
+socket.on('businessesUpdated', (updatedBusinesses) => {
+    console.log('收到数据更新事件');
+    businesses = updatedBusinesses;
+    renderBusinesses();
+    updateBannerNotification('数据已从服务器更新');
+});
+
+socket.on('businessAdded', () => {
+    console.log('收到新增商机事件');
+    loadFromApi();
+});
+
+socket.on('businessUpdated', () => {
+    console.log('收到更新商机事件');
+    loadFromApi();
+});
+
+socket.on('businessDeleted', () => {
+    console.log('收到删除商机事件');
+    loadFromApi();
+});
+
+// 获取商机ID（兼容_id和id）
+function getBusinessId(business) {
+    return business._id || business.id;
+}
 
 // 类别映射
 const categoryMap = {
@@ -119,146 +122,6 @@ const statusMap = {
     'completed': '已完成'
 };
 
-// 检查截止时间
-function checkDeadlines() {
-    const currentDate = getCurrentDate();
-    let hasUpdates = false;
-    
-    businesses.forEach(business => {
-        if (business.deadline && business.status === 'in-progress') {
-            if (business.deadline < currentDate) {
-                business.status = 'completed';
-                business.completed = true;
-                hasUpdates = true;
-                updateNotificationAndEmail(`已超过截止时间，自动标记为已完成`, business);
-            }
-        }
-    });
-    
-    if (hasUpdates) {
-        saveToStorage();
-        renderBusinesses();
-    }
-}
-
-// 初始化应用
-function initApp() {
-    // 从localStorage加载数据
-    loadFromStorage();
-    
-    // 如果没有数据，添加示例数据
-    if (businesses.length === 0) {
-        addSampleData();
-    }
-    
-    // 检查截止时间
-    checkDeadlines();
-    
-    // 渲染商机列表
-    renderBusinesses();
-    
-    // 初始化事件监听
-    initEventListeners();
-    
-    // 启动定时器，每小时检查一次截止时间
-    deadlineCheckInterval = setInterval(checkDeadlines, 3600000);
-    
-    console.log('松江电信商机管理统一门户初始化完成！');
-}
-
-// 添加示例数据
-function addSampleData() {
-    // 获取当前日期和未来日期
-    const currentDate = getCurrentDate();
-    const futureDate = getThirdMonthLastDay(); // 第三个月最后一天
-    const pastDate = getPastDate(3); // 3天前
-    
-    const sampleBusinesses = [
-        {
-            id: generateId(),
-            category: 'major',
-            title: '松江工业园区5G全覆盖项目',
-            description: '1、商机CRM录入时商机名需带有"xxxx-"；\n2、派单企业商机转化，联系管理员获取1.2倍激励。\n3、商机执行关系每月KPI是否打折。',
-            wpsLink: '',
-            priority: 'must',
-            status: 'in-progress',
-            assignee: '张帆',
-            deadline: futureDate,
-            date: currentDate,
-            completed: false
-        },
-        {
-            id: generateId(),
-            category: 'innovation',
-            title: '企业数字化转型咨询服务',
-            description: '1、商机CRM录入时商机名需带有"xxxx-"；\n2、派单企业商机转化，联系管理员获取1.2倍激励。\n3、商机执行关系每月KPI是否打折。',
-            wpsLink: '',
-            priority: 'reference',
-            status: 'in-progress',
-            assignee: '沈璐祎',
-            deadline: futureDate,
-            date: currentDate,
-            completed: false
-        },
-        {
-            id: generateId(),
-            category: 'basic',
-            title: '松江大学城宽带升级项目',
-            description: '1、商机CRM录入时商机名需带有"xxxx-"；\n2、派单企业商机转化，联系管理员获取1.2倍激励。\n3、商机执行关系每月KPI是否打折。',
-            wpsLink: '',
-            priority: 'must',
-            status: 'in-progress',
-            assignee: '潘辉',
-            deadline: pastDate,
-            date: getPastDate(10),
-            completed: false
-        }
-    ];
-    
-    businesses = sampleBusinesses;
-    saveToStorage();
-}
-
-// 初始化事件监听
-function initEventListeners() {
-    // 新增商机按钮
-    addBusinessBtn.addEventListener('click', () => openModal());
-    
-    // 弹窗关闭按钮
-    modalClose.addEventListener('click', closeModal);
-    modalCancel.addEventListener('click', closeModal);
-    
-    // 保存按钮
-    modalSave.addEventListener('click', saveBusiness);
-    
-    // 确认弹窗
-    confirmModalClose.addEventListener('click', closeConfirmModal);
-    confirmCancel.addEventListener('click', closeConfirmModal);
-    confirmYes.addEventListener('click', confirmComplete);
-    
-    // 筛选器
-    filterCategory.addEventListener('change', renderBusinesses);
-    filterPriority.addEventListener('change', renderBusinesses);
-    
-    // 点击遮罩层关闭弹窗
-    modalOverlay.addEventListener('click', (e) => {
-        if (e.target === modalOverlay) {
-            closeModal();
-        }
-    });
-    
-    confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) {
-            closeConfirmModal();
-        }
-    });
-}
-
-// 生成唯一ID
-function generateId() {
-    return 'business_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-}
-
 // 获取当前日期
 function getCurrentDate() {
     const now = new Date();
@@ -268,34 +131,20 @@ function getCurrentDate() {
     return `${year}-${month}-${day}`;
 }
 
-// 获取未来日期
-function getFutureDate(days) {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+// 格式化日期为中文显示（如：1月25日）
+function formatDateChinese(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    return `${month}月${day}日`;
 }
 
-// 获取过去日期
-function getPastDate(days) {
-    const date = new Date();
-    date.setDate(date.getDate() - days);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
-
-// 获取当前日期后第三个月的最后一天
+// 获取第三个月最后一天
 function getThirdMonthLastDay() {
     const date = new Date();
-    // 加3个月
     date.setMonth(date.getMonth() + 3);
-    // 下个月第一天
     date.setMonth(date.getMonth() + 1, 1);
-    // 减一天就是当月最后一天
     date.setDate(date.getDate() - 1);
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -303,14 +152,57 @@ function getThirdMonthLastDay() {
     return `${year}-${month}-${day}`;
 }
 
-// 打开新增/编辑弹窗
+// 初始化应用
+async function initApp() {
+    console.log('初始化应用，API地址:', API_BASE_URL);
+    await loadFromApi();
+    renderBusinesses();
+    initEventListeners();
+    checkExpiredBusinesses(); // 检查到期商机
+    console.log('初始化完成！');
+}
+
+// 检查到期商机
+function checkExpiredBusinesses() {
+    const today = getCurrentDate();
+    const expiredBusinesses = businesses.filter(b => {
+        return b.deadline && b.deadline <= today && b.status === 'in-progress';
+    });
+    
+    if (expiredBusinesses.length > 0) {
+        const business = expiredBusinesses[0]; // 显示第一个到期的
+        const dateStr = formatDateChinese(business.deadline);
+        const notificationMsg = `${dateStr}${business.title}到期`;
+        updateBannerNotification(notificationMsg);
+    }
+}
+
+// 初始化事件监听
+function initEventListeners() {
+    addBusinessBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    modalCancel.addEventListener('click', closeModal);
+    modalSave.addEventListener('click', saveBusiness);
+    confirmModalClose.addEventListener('click', closeConfirmModal);
+    confirmCancel.addEventListener('click', closeConfirmModal);
+    confirmYes.addEventListener('click', confirmComplete);
+    filterCategory.addEventListener('change', renderBusinesses);
+    filterPriority.addEventListener('change', renderBusinesses);
+    
+    modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+    });
+    
+    confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+    });
+}
+
+// 打开弹窗
 function openModal(business = null) {
     if (business) {
-        // 编辑模式
         modalTitle.textContent = '更新商机派单';
-        currentBusinessId = business.id;
-        
-        businessId.value = business.id;
+        currentBusinessId = getBusinessId(business);
         businessCategory.value = business.category;
         businessTitle.value = business.title;
         businessDescription.value = business.description || '';
@@ -321,18 +213,14 @@ function openModal(business = null) {
         businessDeadline.value = business.deadline || '';
         businessDate.value = business.date;
     } else {
-        // 新增模式
         modalTitle.textContent = '新增商机派单';
         currentBusinessId = null;
-        
         businessForm.reset();
         businessDate.value = getCurrentDate();
-        businessStatus.value = 'in-progress'; // 默认状态为进行中
-        businessDeadline.value = getThirdMonthLastDay(); // 默认截止时间为第三个月最后一天
-        // 设置默认工作要求内容
-        businessDescription.value = '1、商机CRM录入时商机名需带有"xxxx-"；\n2、派单企业商机转化，联系管理员获取1.2倍激励。\n3、商机执行关系每月KPI是否打折。';
+        businessStatus.value = 'in-progress';
+        businessDeadline.value = getThirdMonthLastDay();
+        businessDescription.value = '1、商机CRM录入时商机名需带有"xxxx-"；\n2、派单企业商机转化，可联系管理员获取1.2倍激励。\n3、商机执行关系每月KPI是否打折。';
     }
-    
     modalOverlay.classList.add('active');
 }
 
@@ -344,8 +232,9 @@ function closeModal() {
 }
 
 // 保存商机
-function saveBusiness() {
-    // 验证必填字段
+async function saveBusiness() {
+    console.log('开始保存商机...');
+    
     if (!businessCategory.value || !businessTitle.value || !businessPriority.value) {
         alert('请填写所有必填字段！');
         return;
@@ -354,48 +243,52 @@ function saveBusiness() {
     const businessData = {
         category: businessCategory.value,
         title: businessTitle.value,
-        description: businessDescription.value,
-        wpsLink: businessWpsLink.value,
+        description: businessDescription.value || '',
+        wpsLink: businessWpsLink.value || '',
         priority: businessPriority.value,
         status: businessStatus.value,
-        assignee: businessAssignee.value,
-        deadline: businessDeadline.value,
-        date: businessDate.value
+        assignee: businessAssignee.value || '',
+        deadline: businessDeadline.value || '',
+        date: businessDate.value || getCurrentDate(),
+        completed: businessStatus.value === 'completed'
     };
     
-    if (currentBusinessId) {
-        // 更新现有商机
-        const index = businesses.findIndex(b => b.id === currentBusinessId);
-        if (index !== -1) {
-            businesses[index] = {
-                ...businesses[index],
-                ...businessData,
-                completed: businessStatus.value === 'completed'
-            };
-            updateNotificationAndEmail(`商机"${businessData.title}"已更新`, businesses[index]);
+    console.log('商机数据:', businessData);
+    
+    try {
+        const url = currentBusinessId 
+            ? `${API_BASE_URL}/api/businesses/${currentBusinessId}`
+            : `${API_BASE_URL}/api/businesses`;
+        
+        const response = await fetch(url, {
+            method: currentBusinessId ? 'PUT' : 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(businessData)
+        });
+        
+        console.log('响应状态:', response.status);
+        
+        if (response.ok) {
+            const result = await response.json();
+            console.log('保存成功:', result);
+            
+            // 格式化通知消息
+            const dateStr = formatDateChinese(businessData.date);
+            const action = currentBusinessId ? '更新' : '新增';
+            const notificationMsg = `${dateStr}${action}${businessData.title}`;
+            
+            updateBannerNotification(notificationMsg);
+            await loadFromApi();
+            closeModal();
+        } else {
+            const error = await response.text();
+            console.error('保存失败:', error);
+            alert('保存失败：' + error);
         }
-    } else {
-        // 新增商机
-        const newBusiness = {
-            id: generateId(),
-            ...businessData,
-            completed: businessStatus.value === 'completed'
-        };
-        businesses.unshift(newBusiness);
-        updateNotificationAndEmail(`新增商机"${businessData.title}"`, newBusiness);
+    } catch (error) {
+        console.error('网络错误:', error);
+        alert('网络错误：' + error.message);
     }
-    
-    // 检查截止时间
-    checkDeadlines();
-    
-    // 保存到localStorage
-    saveToStorage();
-    
-    // 重新渲染列表
-    renderBusinesses();
-    
-    // 关闭弹窗
-    closeModal();
 }
 
 // 打开确认完成弹窗
@@ -411,147 +304,115 @@ function closeConfirmModal() {
 }
 
 // 确认完成
-function confirmComplete() {
-    if (pendingCompleteId) {
-        const index = businesses.findIndex(b => b.id === pendingCompleteId);
-        if (index !== -1) {
-            businesses[index].completed = true;
-            businesses[index].status = 'completed';
-            saveToStorage();
-            renderBusinesses();
-            updateNotificationAndEmail(`商机"${businesses[index].title}"已完成`, businesses[index]);
+async function confirmComplete() {
+    if (!pendingCompleteId) return;
+    
+    const business = businesses.find(b => getBusinessId(b) === pendingCompleteId);
+    if (business) {
+        const updatedBusiness = {
+            category: business.category,
+            title: business.title,
+            description: business.description || '',
+            wpsLink: business.wpsLink || '',
+            priority: business.priority,
+            status: 'completed',
+            assignee: business.assignee || '',
+            deadline: business.deadline || '',
+            date: business.date || getCurrentDate(),
+            completed: true
+        };
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/businesses/${pendingCompleteId}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(updatedBusiness)
+            });
+            
+            if (response.ok) {
+                const dateStr = formatDateChinese(getCurrentDate());
+                const notificationMsg = `${dateStr}${business.title}已完成`;
+                updateBannerNotification(notificationMsg);
+                await loadFromApi();
+            } else {
+                alert('更新失败');
+            }
+        } catch (error) {
+            console.error('错误:', error);
+            alert('网络错误');
         }
     }
     closeConfirmModal();
 }
 
 // 切换完成状态
-function toggleComplete(businessId) {
-    const index = businesses.findIndex(b => b.id === businessId);
-    if (index !== -1) {
-        if (businesses[index].completed) {
-                // 取消完成状态
-                businesses[index].completed = false;
-                businesses[index].status = 'in-progress';
-                saveToStorage();
-                renderBusinesses();
-                updateNotificationAndEmail(`商机"${businesses[index].title}"已重新激活为进行中`, businesses[index]);
+async function toggleComplete(businessId) {
+    const business = businesses.find(b => getBusinessId(b) === businessId);
+    if (!business) return;
+    
+    if (business.completed) {
+        // 取消完成
+        const updatedBusiness = {
+            category: business.category,
+            title: business.title,
+            description: business.description || '',
+            wpsLink: business.wpsLink || '',
+            priority: business.priority,
+            status: 'in-progress',
+            assignee: business.assignee || '',
+            deadline: business.deadline || '',
+            date: business.date || getCurrentDate(),
+            completed: false
+        };
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/businesses/${businessId}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(updatedBusiness)
+            });
+            
+            if (response.ok) {
+                const dateStr = formatDateChinese(getCurrentDate());
+                const notificationMsg = `${dateStr}${business.title}已重新激活`;
+                updateBannerNotification(notificationMsg);
+                await loadFromApi();
             } else {
-                // 打开确认弹窗
-                openConfirmModal(businessId);
+                alert('更新失败');
             }
+        } catch (error) {
+            console.error('错误:', error);
+            alert('网络错误');
+        }
+    } else {
+        // 标记完成
+        openConfirmModal(businessId);
     }
-}
-
-// 模拟发送邮件
-function sendEmail(subject, content) {
-    // 在浏览器环境中，我们无法直接发送真实邮件
-    // 这里实现一个模拟功能，并记录日志
-    console.log('📧 模拟发送邮件：');
-    console.log('收件人：', emailRecipients.join(', '));
-    console.log('主题：', subject);
-    console.log('内容：', content);
-    console.log('--------------------------');
-    
-    // 在实际项目中，这里应该调用后端API来发送真实邮件
-    // 例如：fetch('/api/send-email', { method: 'POST', body: JSON.stringify({ recipients, subject, content }) });
-    
-    return true;
 }
 
 // 更新Banner通知
 function updateBannerNotification(message) {
     notificationText.textContent = message;
     bannerNotification.style.animation = 'none';
-    bannerNotification.offsetHeight; // 触发重绘
+    bannerNotification.offsetHeight;
     bannerNotification.style.animation = 'slideIn 0.5s ease-out';
-}
-
-// 发送Webhook通知
-function sendWebhookNotification(message) {
-    const webhookUrl = 'http://imtwo.zdxlz.com/im-external/v1/webhook/send?key=171241513266310572';
-    const webhookData = {
-        msgtype: 'text',
-        text: {
-            content: `商机派单更新，请关注执行。\n${message}`
-        }
-    };
-    
-    // 发送webhook请求
-    fetch(webhookUrl, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(webhookData)
-    })
-    .then(response => {
-        if (response.ok) {
-            console.log('📤 Webhook通知发送成功');
-        } else {
-            console.error('📤 Webhook通知发送失败:', response.status, response.statusText);
-        }
-    })
-    .catch(error => {
-        console.error('📤 Webhook通知发送错误:', error);
-    });
-}
-
-// 更新Banner通知并发送邮件和Webhook
-function updateNotificationAndEmail(message, business) {
-    // 更新Banner通知
-    updateBannerNotification(message);
-    
-    // 发送邮件通知
-    const emailSubject = `【商机管理】${business.title} - ${message}`;
-    const emailContent = `
-        商机信息更新通知：
-        商机标题：${business.title}
-        操作：${message}
-        类别：${categoryMap[business.category]}
-        优先级：${priorityMap[business.priority]}
-        负责人：${business.assignee}
-        截止时间：${business.deadline}
-        创建日期：${business.date}
-        
-        请支局长总监MVP查看详细信息。
-    `;
-    
-    sendEmail(emailSubject, emailContent);
-    
-    // 发送Webhook通知
-    const webhookMessage = `${message}\n商机标题：${business.title}\n类别：${categoryMap[business.category]}\n优先级：${priorityMap[business.priority]}\n负责人：${business.assignee}`;
-    sendWebhookNotification(webhookMessage);
-    
-    // 额外显示邮件提示
-    setTimeout(() => {
-        updateBannerNotification('请支局长总监MVP查看邮件通知');
-    }, 5000);
 }
 
 // 渲染商机列表
 function renderBusinesses() {
-    // 更新统计数据
     updateStatistics();
     
     const categoryFilter = filterCategory.value;
     const priorityFilter = filterPriority.value;
     
-    // 筛选商机
     let filteredBusinesses = businesses.filter(business => {
-        if (categoryFilter !== 'all' && business.category !== categoryFilter) {
-            return false;
-        }
-        if (priorityFilter !== 'all' && business.priority !== priorityFilter) {
-            return false;
-        }
+        if (categoryFilter !== 'all' && business.category !== categoryFilter) return false;
+        if (priorityFilter !== 'all' && business.priority !== priorityFilter) return false;
         return true;
     });
     
-    // 清空列表
     businessCards.innerHTML = '';
     
-    // 如果没有商机，显示空状态
     if (filteredBusinesses.length === 0) {
         businessCards.innerHTML = `
             <div class="empty-state" style="grid-column: 1 / -1;">
@@ -563,7 +424,6 @@ function renderBusinesses() {
         return;
     }
     
-    // 渲染商机卡片
     filteredBusinesses.forEach(business => {
         const card = createBusinessCard(business);
         businessCards.appendChild(card);
@@ -575,6 +435,7 @@ function createBusinessCard(business) {
     const card = document.createElement('div');
     card.className = `business-card priority-${business.priority} ${business.completed ? 'completed' : ''}`;
     
+    const businessId = getBusinessId(business);
     const wpsLinkHtml = business.wpsLink ? `
         <div class="meta-item">
             <span class="meta-label">文档链接:</span>
@@ -587,16 +448,14 @@ function createBusinessCard(business) {
             <div class="checkbox-wrapper">
                 <input type="checkbox" class="business-checkbox" 
                        ${business.completed ? 'checked' : ''} 
-                       data-id="${business.id}">
+                       data-id="${businessId}">
             </div>
             <div class="card-content">
                 <span class="card-category">${categoryMap[business.category]}</span>
                 <h3 class="card-title">${business.title}</h3>
             </div>
         </div>
-        
-        ${business.description ? `<p class="card-description">${business.description}</p>` : ''}
-        
+        ${business.description ? `<p class="card-description">${business.description.replace(/\n/g, '<br>')}</p>` : ''}
         <div class="card-meta">
             <div class="meta-item">
                 <span class="meta-label">优先级:</span>
@@ -620,37 +479,36 @@ function createBusinessCard(business) {
             </div>` : ''}
             ${wpsLinkHtml}
         </div>
-        
         <div class="card-actions">
-            <button class="btn-sm btn-update" data-id="${business.id}">更新</button>
+            <button class="btn-sm btn-update" data-id="${businessId}">更新</button>
         </div>
     `;
     
-    // 绑定事件
     const checkbox = card.querySelector('.business-checkbox');
-    checkbox.addEventListener('change', () => toggleComplete(business.id));
+    checkbox.addEventListener('change', () => toggleComplete(businessId));
     
     const updateBtn = card.querySelector('.btn-update');
-    updateBtn.addEventListener('click', () => {
-        const businessData = businesses.find(b => b.id === business.id);
-        if (businessData) {
-            openModal(businessData);
-        }
-    });
+    updateBtn.addEventListener('click', () => openModal(business));
     
     return card;
 }
 
-// 保存到localStorage
-function saveToStorage() {
-    localStorage.setItem('businesses', JSON.stringify(businesses));
-}
-
-// 从localStorage加载
-function loadFromStorage() {
-    const stored = localStorage.getItem('businesses');
-    if (stored) {
-        businesses = JSON.parse(stored);
+// 从API加载数据
+async function loadFromApi() {
+    console.log('从API加载数据...');
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/businesses`);
+        console.log('响应状态:', response.status);
+        
+        if (response.ok) {
+            businesses = await response.json();
+            console.log('加载成功，商机数量:', businesses.length);
+            renderBusinesses();
+        } else {
+            console.error('加载失败:', response.status);
+        }
+    } catch (error) {
+        console.error('加载错误:', error);
     }
 }
 

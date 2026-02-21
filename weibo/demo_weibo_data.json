@@ -1,0 +1,17 @@
+{
+  "ok": 1,
+  "data": {
+    "realtime": [
+      {"rank": 1, "word": "AI大模型新突破", "raw_hot": 15234567, "category": "科技"},
+      {"rank": 2, "word": "春节假期返程高峰", "raw_hot": 12876543, "category": "社会"},
+      {"rank": 3, "word": "年轻人养生新潮流", "raw_hot": 9876543, "category": "健康"},
+      {"rank": 4, "word": "国产AI芯片发布", "raw_hot": 8765432, "category": "科技"},
+      {"rank": 5, "word": "春季旅游攻略", "raw_hot": 7654321, "category": "旅游"},
+      {"rank": 6, "word": "职场35岁危机", "raw_hot": 6543210, "category": "职场"},
+      {"rank": 7, "word": "新消费品牌崛起", "raw_hot": 5432109, "category": "财经"},
+      {"rank": 8, "word": "教育双减政策后续", "raw_hot": 4321098, "category": "教育"},
+      {"rank": 9, "word": "新能源汽车降价潮", "raw_hot": 3987654, "category": "汽车"},
+      {"rank": 10, "word": "预制菜市场争议", "raw_hot": 3654321, "category": "食品"}
+    ]
+  }
+}

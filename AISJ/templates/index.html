@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商机管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #38ef7d;
+            --warning-color: #f5576c;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+        }
+        
+        .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: bold;
+        }
+        
+        .source-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .source-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .source-card.active {
+            border: 3px solid var(--primary-color);
+        }
+        
+        .source-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+        }
+        
+        .match-item {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .match-item:hover {
+            background: #f8f9fa;
+            border-color: var(--primary-color);
+        }
+        
+        .match-item.selected {
+            background: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+            border-color: var(--primary-color);
+        }
+        
+        .confidence-badge {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 15px;
+        }
+        
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .dispatch-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .dispatch-table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            font-weight: 500;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner-border {
+            color: var(--primary-color);
+        }
+        
+        textarea {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.3s ease;
+        }
+        
+        textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25);
+        }
+        
+        .tab-content {
+            padding-top: 20px;
+        }
+        
+        .feedback-textarea {
+            min-height: 100px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-bullseye me-2"></i>商机管理系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showTab('create')">
+                            <i class="bi bi-plus-circle me-1"></i>新建派单
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('list')">
+                            <i class="bi bi-list-ul me-1"></i>派单列表
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('stats')">
+                            <i class="bi bi-bar-chart me-1"></i>统计概览
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 新建派单 -->
+        <div id="tab-create" class="tab-content">
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card source-card" onclick="selectSource('email')">
+                        <div class="card-body text-center">
+                            <div class="source-icon">📧</div>
+                            <h5>邮件商机</h5>
+                            <p class="text-muted small">分析邮件内容，提取客户名称</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card source-card" onclick="selectSource('article')">
+                        <div class="card-body text-center">
+                            <div class="source-icon">📱</div>
+                            <h5>公众号商机</h5>
+                            <p class="text-muted small">打开链接分析文章内容</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card source-card" onclick="selectSource('leader')">
+                        <div class="card-body text-center">
+                            <div class="source-icon">👤</div>
+                            <h5>领导指示</h5>
+                            <p class="text-muted small">企业名称匹配官方名称</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 邮件分析 -->
+            <div id="source-email" class="source-form" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-envelope me-2"></i>邮件内容分析
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">请粘贴邮件内容：</label>
+                            <textarea class="form-control" id="email-content" rows="8" placeholder="粘贴邮件正文内容..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="analyzeEmail()">
+                            <i class="bi bi-cpu me-2"></i>AI分析邮件
+                        </button>
+                        <div class="loading mt-3" id="loading-email">
+                            <div class="spinner-border" role="status"></div>
+                            <p class="mt-2">AI正在分析邮件内容...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 公众号分析 -->
+            <div id="source-article" class="source-form" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-newspaper me-2"></i>公众号文章分析
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">文章链接：</label>
+                            <input type="url" class="form-control" id="article-url" placeholder="https://mp.weixin.qq.com/...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">或直接粘贴文章内容：</label>
+                            <textarea class="form-control" id="article-content" rows="8" placeholder="粘贴文章内容..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="analyzeArticle()">
+                            <i class="bi bi-cpu me-2"></i>AI分析文章
+                        </button>
+                        <div class="loading mt-3" id="loading-article">
+                            <div class="spinner-border" role="status"></div>
+                            <p class="mt-2">AI正在分析文章内容...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 领导指示 -->
+            <div id="source-leader" class="source-form" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-person-badge me-2"></i>领导指示
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">企业名称：</label>
+                            <input type="text" class="form-control" id="enterprise-name" placeholder="输入企业名称...">
+                        </div>
+                        <button class="btn btn-primary" onclick="matchEnterprise()">
+                            <i class="bi bi-search me-2"></i>匹配企业
+                        </button>
+                        <div class="loading mt-3" id="loading-leader">
+                            <div class="spinner-border" role="status"></div>
+                            <p class="mt-2">正在匹配企业归属...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 匹配结果 -->
+            <div id="match-results" class="mt-4" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-building me-2"></i>企业归属匹配结果
+                    </div>
+                    <div class="card-body">
+                        <div id="match-list"></div>
+                        <div class="mt-4" id="dispatch-form" style="display:none;">
+                            <h5 class="mb-3">确认派单信息</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">客户名称</label>
+                                    <input type="text" class="form-control" id="dispatch-customer-name" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">客户标识</label>
+                                    <input type="text" class="form-control" id="dispatch-customer-id" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">客户属性</label>
+                                    <input type="text" class="form-control" id="dispatch-customer-attr" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">责任单位</label>
+                                    <input type="text" class="form-control" id="dispatch-unit" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">客户经理</label>
+                                    <input type="text" class="form-control" id="dispatch-manager" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">派单原因</label>
+                                    <input type="text" class="form-control" id="dispatch-reason" readonly>
+                                </div>
+                            </div>
+                            <button class="btn btn-success btn-lg" onclick="createDispatch()">
+                                <i class="bi bi-check-circle me-2"></i>生成派单
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 派单列表 -->
+        <div id="tab-list" class="tab-content" style="display:none;">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-list-ul me-2"></i>派单列表</span>
+                    <button class="btn btn-sm btn-light" onclick="loadDispatches()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>刷新
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="dispatch-table">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>派单编号</th>
+                                    <th>客户名称</th>
+                                    <th>责任单位</th>
+                                    <th>客户经理</th>
+                                    <th>派单原因</th>
+                                    <th>派单日期</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dispatch-list-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计概览 -->
+        <div id="tab-stats" class="tab-content" style="display:none;">
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card stats-card">
+                        <div class="stats-number" id="stats-total">0</div>
+                        <div class="text-muted">总派单数</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stats-card">
+                        <div class="stats-number" id="stats-pending">0</div>
+                        <div class="text-muted">待反馈</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stats-card">
+                        <div class="stats-number" id="stats-completed">0</div>
+                        <div class="text-muted">已完成</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-building me-2"></i>企业归属库统计
+                        </div>
+                        <div class="card-body">
+                            <p>企业总数：<strong id="enterprise-total">-</strong></p>
+                            <p>责任单位数：<strong id="enterprise-units">-</strong></p>
+                            <p>客户经理数：<strong id="enterprise-managers">-</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-calendar-check me-2"></i>今日派单
+                        </div>
+                        <div class="card-body">
+                            <div id="today-dispatches"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 反馈弹窗 -->
+    <div class="modal fade" id="feedbackModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">填写反馈</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="feedback-dispatch-id">
+                    <div class="mb-3">
+                        <label class="form-label">派单编号</label>
+                        <input type="text" class="form-control" id="feedback-dispatch-no" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">客户名称</label>
+                        <input type="text" class="form-control" id="feedback-customer" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">反馈内容</label>
+                        <textarea class="form-control feedback-textarea" id="feedback-content" placeholder="请填写拜访反馈..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitFeedback()">提交反馈</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentSource = '';
+        let selectedMatch = null;
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById('tab-' + tab).style.display = 'block';
+            
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            event.target.closest('.nav-link').classList.add('active');
+            
+            if (tab === 'list') loadDispatches();
+            if (tab === 'stats') loadStats();
+        }
+
+        function selectSource(source) {
+            currentSource = source;
+            document.querySelectorAll('.source-card').forEach(el => el.classList.remove('active'));
+            event.target.closest('.source-card').classList.add('active');
+            
+            document.querySelectorAll('.source-form').forEach(el => el.style.display = 'none');
+            document.getElementById('source-' + source).style.display = 'block';
+            
+            document.getElementById('match-results').style.display = 'none';
+            document.getElementById('dispatch-form').style.display = 'none';
+        }
+
+        async function analyzeEmail() {
+            const content = document.getElementById('email-content').value;
+            if (!content.trim()) {
+                alert('请输入邮件内容');
+                return;
+            }
+            
+            showLoading('email', true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/analyze/email`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content})
+                });
+                const data = await response.json();
+                
+                showLoading('email', false);
+                displayMatchResults(data, '来自邮件的公司派单');
+            } catch (error) {
+                showLoading('email', false);
+                alert('分析失败: ' + error.message);
+            }
+        }
+
+        async function analyzeArticle() {
+            const url = document.getElementById('article-url').value;
+            const content = document.getElementById('article-content').value;
+            
+            if (!url.trim() && !content.trim()) {
+                alert('请输入文章链接或内容');
+                return;
+            }
+            
+            showLoading('article', true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/analyze/article`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url, content})
+                });
+                const data = await response.json();
+                
+                showLoading('article', false);
+                displayMatchResults(data, '来自公众号的客户新闻线索');
+            } catch (error) {
+                showLoading('article', false);
+                alert('分析失败: ' + error.message);
+            }
+        }
+
+        async function matchEnterprise() {
+            const name = document.getElementById('enterprise-name').value;
+            if (!name.trim()) {
+                alert('请输入企业名称');
+                return;
+            }
+            
+            showLoading('leader', true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/analyze/leader-instruction`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({enterprise_name: name})
+                });
+                const data = await response.json();
+                
+                showLoading('leader', false);
+                displayMatchResults(data, '来自领导指示');
+            } catch (error) {
+                showLoading('leader', false);
+                alert('匹配失败: ' + error.message);
+            }
+        }
+
+        function displayMatchResults(data, reason) {
+            document.getElementById('match-results').style.display = 'block';
+            document.getElementById('dispatch-form').style.display = 'none';
+            selectedMatch = null;
+            
+            const matchList = document.getElementById('match-list');
+            const matches = data.enterprise_matches || [];
+            
+            if (matches.length === 0) {
+                matchList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-search"></i>
+                        <p>未找到匹配的企业</p>
+                        <p class="small text-muted">客户名称: ${data.customer_name || '未识别'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<p class="text-muted mb-3">找到 ' + matches.length + ' 个匹配结果，请选择：</p>';
+            
+            matches.forEach((match, index) => {
+                const confidenceClass = match.confidence >= 0.8 ? 'high' : match.confidence >= 0.6 ? 'medium' : 'low';
+                html += `
+                    <div class="match-item" onclick="selectMatch(${index}, '${reason}')">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${match.customer_name}</strong>
+                                <span class="confidence-badge confidence-${confidenceClass} ms-2">
+                                    ${match.match_type === 'exact' ? '精确匹配' : Math.round(match.confidence * 100) + '%匹配'}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-muted small mt-2">
+                            <span class="me-3"><i class="bi bi-building me-1"></i>${match.responsibility_unit}</span>
+                            <span class="me-3"><i class="bi bi-person me-1"></i>${match.customer_manager}</span>
+                            <span><i class="bi bi-tag me-1"></i>${match.customer_attribute}</span>
+                        </div>
+                        <input type="hidden" class="match-data" value='${JSON.stringify(match)}'>
+                        <input type="hidden" class="match-reason" value='${reason}'>
+                    </div>
+                `;
+            });
+            
+            matchList.innerHTML = html;
+        }
+
+        function selectMatch(index, reason) {
+            document.querySelectorAll('.match-item').forEach(el => el.classList.remove('selected'));
+            event.target.closest('.match-item').classList.add('selected');
+            
+            const matchItems = document.querySelectorAll('.match-item');
+            const matchData = JSON.parse(matchItems[index].querySelector('.match-data').value);
+            
+            selectedMatch = matchData;
+            
+            document.getElementById('dispatch-customer-name').value = matchData.customer_name;
+            document.getElementById('dispatch-customer-id').value = matchData.customer_id;
+            document.getElementById('dispatch-customer-attr').value = matchData.customer_attribute;
+            document.getElementById('dispatch-unit').value = matchData.responsibility_unit;
+            document.getElementById('dispatch-manager').value = matchData.customer_manager;
+            document.getElementById('dispatch-reason').value = reason;
+            
+            document.getElementById('dispatch-form').style.display = 'block';
+        }
+
+        async function createDispatch() {
+            if (!selectedMatch) {
+                alert('请先选择匹配的企业');
+                return;
+            }
+            
+            const data = {
+                customer_name: selectedMatch.customer_name,
+                customer_id: selectedMatch.customer_id,
+                customer_attribute: selectedMatch.customer_attribute,
+                responsibility_unit: selectedMatch.responsibility_unit,
+                customer_manager: selectedMatch.customer_manager,
+                dispatch_reason: document.getElementById('dispatch-reason').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/dispatch/create`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.message) {
+                    alert('派单创建成功！派单编号: ' + result.dispatch['派单编号']);
+                    location.reload();
+                } else {
+                    alert('创建失败: ' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                alert('创建失败: ' + error.message);
+            }
+        }
+
+        async function loadDispatches() {
+            try {
+                const response = await fetch(`${API_BASE}/dispatch/list`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('dispatch-list-body');
+                
+                if (data.count === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
+                                <p class="text-muted mt-2">暂无派单记录</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                data.dispatches.forEach(d => {
+                    const status = d['反馈商机'] ? 
+                        '<span class="badge bg-success">已完成</span>' : 
+                        '<span class="badge bg-warning text-dark">待反馈</span>';
+                    
+                    html += `
+                        <tr>
+                            <td><code>${d['派单编号']}</code></td>
+                            <td>${d['客户名称']}</td>
+                            <td>${d['责任单位']}</td>
+                            <td>${d['客户经理']}</td>
+                            <td><small>${d['派单原因']}</small></td>
+                            <td>${d['派单日期']}</td>
+                            <td>${status}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="openFeedback('${d['派单编号']}', '${d['客户名称']}')">
+                                    <i class="bi bi-chat-text"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } catch (error) {
+                console.error('加载失败:', error);
+            }
+        }
+
+        function openFeedback(dispatchId, customerName) {
+            document.getElementById('feedback-dispatch-id').value = dispatchId;
+            document.getElementById('feedback-dispatch-no').value = dispatchId;
+            document.getElementById('feedback-customer').value = customerName;
+            document.getElementById('feedback-content').value = '';
+            
+            new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+        }
+
+        async function submitFeedback() {
+            const dispatchId = document.getElementById('feedback-dispatch-id').value;
+            const feedback = document.getElementById('feedback-content').value;
+            
+            if (!feedback.trim()) {
+                alert('请填写反馈内容');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/dispatch/${dispatchId}/feedback`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({feedback})
+                });
+                const result = await response.json();
+                
+                if (result.message) {
+                    bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
+                    loadDispatches();
+                    alert('反馈提交成功！');
+                } else {
+                    alert('提交失败: ' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                alert('提交失败: ' + error.message);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const [dispatchStats, enterpriseStats, todayDispatches] = await Promise.all([
+                    fetch(`${API_BASE}/dispatch/statistics`).then(r => r.json()),
+                    fetch(`${API_BASE}/enterprise/statistics`).then(r => r.json()),
+                    fetch(`${API_BASE}/dispatch/today`).then(r => r.json())
+                ]);
+                
+                document.getElementById('stats-total').textContent = dispatchStats.total || 0;
+                document.getElementById('stats-pending').textContent = dispatchStats.pending || 0;
+                document.getElementById('stats-completed').textContent = dispatchStats.completed || 0;
+                
+                document.getElementById('enterprise-total').textContent = enterpriseStats.total || 0;
+                document.getElementById('enterprise-units').textContent = enterpriseStats.units || 0;
+                document.getElementById('enterprise-managers').textContent = enterpriseStats.managers || 0;
+                
+                const todayDiv = document.getElementById('today-dispatches');
+                if (todayDispatches.count === 0) {
+                    todayDiv.innerHTML = '<p class="text-muted">今日暂无派单</p>';
+                } else {
+                    let html = '<ul class="list-group list-group-flush">';
+                    todayDispatches.dispatches.forEach(d => {
+                        html += `
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>${d['客户名称']}</span>
+                                <span class="text-muted">${d['责任单位']}</span>
+                            </li>
+                        `;
+                    });
+                    html += '</ul>';
+                    todayDiv.innerHTML = html;
+                }
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        function showLoading(source, show) {
+            const loading = document.getElementById('loading-' + source);
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>

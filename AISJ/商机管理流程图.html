@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商机管理流程图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .title {
+            text-align: center;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 18px;
+            margin-bottom: 50px;
+        }
+        
+        .flow-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+            padding-left: 15px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .source-row {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+        
+        .source-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            min-width: 200px;
+        }
+        
+        .source-box .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .source-box .label {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .arrow-down {
+            text-align: center;
+            font-size: 40px;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .process-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .process-box {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 25px 35px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 180px;
+            transition: all 0.3s ease;
+        }
+        
+        .process-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        
+        .process-box .step-num {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .process-box .title-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .process-box .desc {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .arrow-right {
+            font-size: 30px;
+            color: #667eea;
+        }
+        
+        .database-box {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+        
+        .database-box .icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            margin: 30px auto;
+            max-width: 600px;
+        }
+        
+        .result-box .icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+        
+        .result-box .label {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .result-fields {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .field-tag {
+            background: rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        
+        .feedback-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .feedback-box {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px 35px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4);
+        }
+        
+        .feedback-box .icon {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+        
+        .coding-section {
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 2px dashed #e9ecef;
+        }
+        
+        .coding-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .coding-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        .coding-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .coding-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .code-example {
+            background: #2d3748;
+            color: #68d391;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+        
+        .tips-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .tips-box .tips-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .tips-box ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+        
+        .tips-box li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎯 商机管理流程图</h1>
+        <p class="subtitle">从商机获取到派单反馈的全流程管理</p>
+        
+        <div class="flow-container">
+            <h2 class="section-title">一、商机来源（3种渠道）</h2>
+            
+            <div class="source-row">
+                <div class="source-box">
+                    <div class="icon">📧</div>
+                    <div class="label">邮件商机</div>
+                    <div class="desc" style="font-size: 12px; margin-top: 10px; opacity: 0.9;">分析邮件内容</div>
+                </div>
+                <div class="source-box">
+                    <div class="icon">📱</div>
+                    <div class="label">公众号商机</div>
+                    <div class="desc" style="font-size: 12px; margin-top: 10px; opacity: 0.9;">打开链接分析文章</div>
+                </div>
+                <div class="source-box">
+                    <div class="icon">👤</div>
+                    <div class="label">领导指示</div>
+                    <div class="desc" style="font-size: 12px; margin-top: 10px; opacity: 0.9;">企业名称匹配官方名称</div>
+                </div>
+            </div>
+            
+            <div class="arrow-down">⬇️</div>
+            
+            <h2 class="section-title">二、获取客户名称</h2>
+            
+            <div class="process-row">
+                <div class="process-box" style="border-color: #667eea;">
+                    <div class="step-num" style="background: #667eea;">邮</div>
+                    <div class="title-text">邮件内容分析</div>
+                    <div class="desc">解析邮件正文<br>提取客户名称</div>
+                </div>
+                <div class="process-box" style="border-color: #764ba2;">
+                    <div class="step-num" style="background: #764ba2;">公</div>
+                    <div class="title-text">公众号文章分析</div>
+                    <div class="desc">打开链接<br>提取客户名称</div>
+                </div>
+                <div class="process-box" style="border-color: #f5576c;">
+                    <div class="step-num" style="background: #f5576c;">领</div>
+                    <div class="title-text">企业名称匹配</div>
+                    <div class="desc">匹配正式官方名称<br>获取客户名称</div>
+                </div>
+            </div>
+            
+            <div class="arrow-down">⬇️</div>
+            
+            <div class="result-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); max-width: 400px; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);">
+                <div class="icon">📝</div>
+                <div class="label">客户名称</div>
+            </div>
+            
+            <div class="arrow-down">⬇️</div>
+            
+            <h2 class="section-title">三、匹配企业归属数据库</h2>
+            
+            <div class="process-row">
+                <div class="process-box">
+                    <div class="step-num">1</div>
+                    <div class="title-text">客户名称查询</div>
+                    <div class="desc">用客户名称查询</div>
+                </div>
+                <div class="arrow-right">➡️</div>
+                <div class="database-box">
+                    <div class="icon">🗄️</div>
+                    <div class="label">企业归属数据库</div>
+                </div>
+                <div class="arrow-right">➡️</div>
+                <div class="process-box">
+                    <div class="step-num">2</div>
+                    <div class="title-text">匹配根客户名称</div>
+                    <div class="desc">找到对应记录</div>
+                </div>
+            </div>
+            
+            <div class="arrow-down">⬇️</div>
+            
+            <h2 class="section-title">四、派单生成</h2>
+            
+            <div class="result-box">
+                <div class="icon">📋</div>
+                <div class="label">新派单</div>
+                <div class="result-fields">
+                    <span class="field-tag">客户名称</span>
+                    <span class="field-tag">客户标识</span>
+                    <span class="field-tag">客户属性</span>
+                    <span class="field-tag">派单原因</span>
+                    <span class="field-tag">责任单位</span>
+                    <span class="field-tag">客户经理</span>
+                    <span class="field-tag">派单日期</span>
+                    <span class="field-tag" style="background: rgba(255,255,255,0.5);">反馈商机（待填写）</span>
+                </div>
+            </div>
+            
+            <div class="arrow-down">⬇️</div>
+            
+            <h2 class="section-title">五、派单执行与反馈</h2>
+            
+            <div class="feedback-row">
+                <div class="feedback-box">
+                    <div class="icon">📤</div>
+                    <div class="label">派发至责任单位</div>
+                </div>
+                <div class="arrow-right">➡️</div>
+                <div class="process-box">
+                    <div class="step-num">6</div>
+                    <div class="title-text">客户拜访</div>
+                    <div class="desc">属地单位实地拜访</div>
+                </div>
+                <div class="arrow-right">➡️</div>
+                <div class="process-box">
+                    <div class="step-num">7</div>
+                    <div class="title-text">反馈填写</div>
+                    <div class="desc">填写反馈商机信息</div>
+                </div>
+                <div class="arrow-right">➡️</div>
+                <div class="feedback-box">
+                    <div class="icon">✅</div>
+                    <div class="label">商机闭环</div>
+                </div>
+            </div>
+            
+            <div class="coding-section">
+                <h2 class="section-title">六、派单编码方案</h2>
+                
+                <table class="coding-table">
+                    <thead>
+                        <tr>
+                            <th>字段名称</th>
+                            <th>编码规则</th>
+                            <th>示例</th>
+                            <th>数据来源</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>派单编号</strong></td>
+                            <td>SJ + 年月日 + 序号（3位）</td>
+                            <td><span class="code-example">SJ20260215001</span></td>
+                            <td>系统自动生成</td>
+                        </tr>
+                        <tr>
+                            <td><strong>客户名称</strong></td>
+                            <td>企业全称</td>
+                            <td><span class="code-example">正泰电气股份有限公司</span></td>
+                            <td>企业归属表「根客户名称」</td>
+                        </tr>
+                        <tr>
+                            <td><strong>客户标识</strong></td>
+                            <td>12位数字编码</td>
+                            <td><span class="code-example">202110215234</span></td>
+                            <td>企业归属表「根客户标识」</td>
+                        </tr>
+                        <tr>
+                            <td><strong>客户属性</strong></td>
+                            <td>客户分类标签</td>
+                            <td><span class="code-example">名单制</span></td>
+                            <td>企业归属表「属性」</td>
+                        </tr>
+                        <tr>
+                            <td><strong>派单原因</strong></td>
+                            <td>来源类型描述</td>
+                            <td><span class="code-example">来自邮件的公司派单</span></td>
+                            <td>商机来源渠道</td>
+                        </tr>
+                        <tr>
+                            <td><strong>责任单位</strong></td>
+                            <td>责任单位名称</td>
+                            <td><span class="code-example">G60</span></td>
+                            <td>企业归属表「责任单位」</td>
+                        </tr>
+                        <tr>
+                            <td><strong>客户经理</strong></td>
+                            <td>负责人姓名</td>
+                            <td><span class="code-example">王俏俊</span></td>
+                            <td>企业归属表「客户经理」</td>
+                        </tr>
+                        <tr>
+                            <td><strong>派单日期</strong></td>
+                            <td>YYYY-MM-DD</td>
+                            <td><span class="code-example">2026-02-15</span></td>
+                            <td>系统自动生成</td>
+                        </tr>
+                        <tr>
+                            <td><strong>反馈商机</strong></td>
+                            <td>文本描述</td>
+                            <td><span class="code-example">（待填写）</span></td>
+                            <td>属地单位拜访后填写</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="tips-box">
+                    <div class="tips-title">💡 派单原因类型（3类）：</div>
+                    <ul>
+                        <li><strong>来自邮件的公司派单</strong> - 分析邮件内容，提取客户名称</li>
+                        <li><strong>来自公众号的客户新闻线索</strong> - 打开链接分析文章，提取客户名称</li>
+                        <li><strong>来自领导指示</strong> - 通过企业名称匹配正式官方名称</li>
+                    </ul>
+                </div>
+                
+                <div class="tips-box" style="background: #d4edda; border-color: #28a745; margin-top: 20px;">
+                    <div class="tips-title" style="color: #155724;">📊 企业归属数据库字段映射：</div>
+                    <ul style="color: #155724;">
+                        <li><strong>根客户标识</strong> → 派单「客户标识」</li>
+                        <li><strong>根客户名称</strong> → 派单「客户名称」</li>
+                        <li><strong>属性</strong> → 派单「客户属性」</li>
+                        <li><strong>责任单位</strong> → 派单「责任单位」</li>
+                        <li><strong>客户经理</strong> → 派单「客户经理」</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <span>商机来源</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f8f9fa; border: 2px solid #e9ecef;"></div>
+                    <span>处理步骤</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);"></div>
+                    <span>数据库</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                    <span>输出结果</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                    <span>执行反馈</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

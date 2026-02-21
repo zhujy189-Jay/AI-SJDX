@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>松江电信商机派单管理统一门户</title>
+    <title>松江电信商机派单统一门户</title>
     <link rel="stylesheet" href="business-portal.css">
 </head>
 <body>
@@ -11,7 +11,10 @@
         <!-- 顶部Banner区域 -->
         <header class="banner">
             <div class="banner-content">
-                <h1 class="banner-title">松江电信商机派单管理统一门户</h1>
+                <div class="banner-header">
+                    <img src="logo.png" alt="中国电信logo" class="banner-logo">
+                    <h1 class="banner-title">松江电信商机派单统一门户</h1>
+                </div>
                 <div class="banner-notification" id="banner-notification">
                     <span class="notification-icon">⚠️</span>
                     <span class="notification-text" id="notification-text">暂无最新商机更新</span>
@@ -92,7 +95,7 @@
                     <input type="hidden" id="business-id">
                     
                     <div class="form-group">
-                        <label for="business-category">商机类别 *</label>
+                        <label for="business-category">商机类别 <span style="color: red;">*</span></label>
                         <select id="business-category" class="form-control" required>
                             <option value="">请选择类别</option>
                             <option value="basic">基础业务</option>
@@ -100,33 +103,31 @@
                             <option value="major">重大项目</option>
                         </select>
                     </div>
-
+                    
                     <div class="form-group">
-                        <label for="business-title">商机标题 *</label>
-                        <input type="text" id="business-title" class="form-control" required placeholder="请输入商机标题">
+                        <label for="business-title">商机标题 <span style="color: red;">*</span></label>
+                        <input type="text" id="business-title" class="form-control" placeholder="请输入商机标题" required>
                     </div>
-
+                    
                     <div class="form-group">
-                        <label for="business-description">工作要求（管理员补充）</label>
-                        <textarea id="business-description" class="form-control" rows="4" placeholder="请输入工作要求...">1、商机CRM录入时商机名需带有"xxxx-"；
-2、派单企业商机转化，可联系管理员获取1.2倍激励。
-3、商机执行关系每月KPI是否打折。</textarea>
+                        <label for="business-description">商机描述</label>
+                        <textarea id="business-description" class="form-control" rows="4" placeholder="请输入商机描述"></textarea>
                     </div>
-
+                    
                     <div class="form-group">
-                        <label for="business-wps-link">WPS在线文档链接</label>
-                        <input type="url" id="business-wps-link" class="form-control" placeholder="https://www.wps.cn/...">
+                        <label for="business-wps-link">WPS文档链接</label>
+                        <input type="url" id="business-wps-link" class="form-control" placeholder="https://...">
                     </div>
-
+                    
                     <div class="form-group">
-                        <label for="business-priority">优先级 *</label>
+                        <label for="business-priority">优先级 <span style="color: red;">*</span></label>
                         <select id="business-priority" class="form-control" required>
                             <option value="">请选择优先级</option>
                             <option value="must">必拜访</option>
                             <option value="reference">参考级</option>
                         </select>
                     </div>
-
+                    
                     <div class="form-group">
                         <label for="business-status">状态</label>
                         <select id="business-status" class="form-control">
@@ -134,7 +135,7 @@
                             <option value="completed">已完成</option>
                         </select>
                     </div>
-
+                    
                     <div class="form-group">
                         <label for="business-assignee">负责人</label>
                         <select id="business-assignee" class="form-control">
@@ -142,21 +143,21 @@
                             <option value="张帆">张帆</option>
                             <option value="沈璐祎">沈璐祎</option>
                             <option value="潘辉">潘辉</option>
-                            <option value="王壹">王壹</option>
                             <option value="俞胤颖">俞胤颖</option>
-                            <option value="高璇">高璇</option>
                             <option value="杨潘宇枭">杨潘宇枭</option>
+                            <option value="高璇">高璇</option>
+                            <option value="周丁立">周丁立</option>
                         </select>
                     </div>
-
+                    
                     <div class="form-group">
                         <label for="business-deadline">截止时间</label>
                         <input type="date" id="business-deadline" class="form-control">
                     </div>
-
+                    
                     <div class="form-group">
-                        <label>创建日期</label>
-                        <input type="text" id="business-date" class="form-control" readonly>
+                        <label for="business-date">创建日期</label>
+                        <input type="date" id="business-date" class="form-control" readonly>
                     </div>
                 </form>
             </div>
@@ -168,22 +169,25 @@
     </div>
 
     <!-- 确认完成弹窗 -->
-    <div class="modal-overlay" id="confirm-modal">
-        <div class="modal confirm-modal">
+    <div class="modal-overlay confirm-modal" id="confirm-modal">
+        <div class="modal">
             <div class="modal-header">
                 <h3>确认完成</h3>
                 <button class="modal-close" id="confirm-modal-close">&times;</button>
             </div>
             <div class="modal-body">
-                <p class="confirm-message">确认此项商机派单已经完成？</p>
+                <p class="confirm-message">确定要将此商机标记为已完成吗？</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn-secondary" id="confirm-cancel">否</button>
-                <button type="button" class="btn-primary" id="confirm-yes">是</button>
+                <button type="button" class="btn-secondary" id="confirm-cancel">取消</button>
+                <button type="button" class="btn-primary" id="confirm-yes">确定</button>
             </div>
         </div>
     </div>
 
+    <!-- 引入Socket.io客户端库 -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- 引入业务逻辑脚本 -->
     <script src="business-portal.js"></script>
 </body>
 </html>

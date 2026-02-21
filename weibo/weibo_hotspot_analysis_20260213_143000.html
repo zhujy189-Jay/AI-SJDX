@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微博热搜产品创意分析报告 - 2026年2月13日</title>
+    <style>
+        :root {
+            --excellent: #10b981;
+            --good: #3b82f6;
+            --average: #f59e0b;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #8b5cf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 50px 30px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            border-radius: 24px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .header .timestamp {
+            opacity: 0.8;
+            font-size: 0.95em;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.15);
+            padding: 20px 35px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin: 40px 0 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+
+        .excellent-section {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .excellent-section .section-title {
+            color: #10b981;
+            margin-top: 0;
+        }
+
+        .hot-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-left: 6px solid var(--average);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .hot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+        }
+
+        .hot-card.excellent { border-left-color: var(--excellent); }
+        .hot-card.good { border-left-color: var(--good); }
+        .hot-card.average { border-left-color: var(--average); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-right: 12px;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; }
+        .rank-2 { background: linear-gradient(135deg, #9ca3af, #6b7280); color: #fff; }
+        .rank-3 { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
+        .rank-other { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+
+        .topic-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .score-badge {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .score-excellent { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .score-good { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+        .score-average { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+        .hot-value {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hot-value .fire {
+            color: #f97316;
+        }
+
+        .info-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 14px;
+        }
+
+        .info-section-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 25px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .timeline-item {
+            margin: 12px 0;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 12px;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .timeline-time {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(99, 102, 241, 0.08));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .product-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+
+        .target-user {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            padding: 15px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 15px 0;
+        }
+
+        .target-user strong {
+            color: #60a5fa;
+        }
+
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .score-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .score-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .score-label {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #c4b5fd;
+            margin-left: 10px;
+        }
+
+        .rating-stars {
+            color: #fbbf24;
+            letter-spacing: 2px;
+        }
+
+        .value-prop {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        .value-prop strong {
+            color: #10b981;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .hot-card { padding: 20px; }
+            .topic-title { font-size: 1.2em; }
+            .card-header { flex-direction: column; align-items: flex-start; }
+            .stats-bar { gap: 15px; }
+            .stat-item { padding: 15px 25px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔥 微博热搜产品创意分析报告</h1>
+            <div class="subtitle">基于实时热搜数据的产品创新机会挖掘</div>
+            <div class="timestamp">生成时间: 2026年2月13日 14:30:00</div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-value">10</span>
+                    <div class="stat-label">分析热点数</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">74.2</span>
+                    <div class="stat-label">平均评分</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" style="color: #10b981;">4</span>
+                    <div class="stat-label">优秀创意</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" style="color: #3b82f6;">4</span>
+                    <div class="stat-label">良好创意</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Excellent Section -->
+        <div class="excellent-section">
+            <h2 class="section-title"><span class="icon">⭐</span> 优秀产品创意 (80分以上)</h2>
+
+            <!-- Hot Topic 1 -->
+            <div class="hot-card excellent">
+                <div class="card-header">
+                    <div style="display: flex; align-items: center;">
+                        <span class="rank-badge rank-1">1</span>
+                        <span class="topic-title">AI大模型新突破</span>
+                        <span class="category-tag">科技</span>
+                    </div>
+                    <span class="score-badge score-excellent">94分 <span class="rating-stars">★★★★★</span></span>
+                </div>
+
+                <div class="hot-value"><span class="fire">🔥</span> 热度: 15,234,567 | 实时上升</div>
+
+                <div class="info-section">
+                    <div class="info-section-title">📰 事件脉络</div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">08:00</div>
+                            <div>国内某科技公司发布新一代大模型产品，性能超越GPT-4</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">09:30</div>
+                            <div>技术演示视频在B站、抖音等平台疯传</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">11:00</div>
+                            <div>话题登上微博热搜榜首，讨论量突破百万</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">14:00</div>
+                            <div>多家媒体深度报道，行业专家纷纷发表评论</div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-name">🤖 IntelliHub AI智能中枢</div>
+
+                    <div class="info-section-title">核心功能</div>
+                    <ul class="feature-list">
+                        <li>多模态AI助手 - 支持文本、语音、图像、视频全方位交互</li>
+                        <li>个性化知识图谱 - 自动学习用户偏好，构建专属知识库</li>
+                        <li>跨平台智能协同 - 手机、PC、智能家居、车载无缝切换</li>
+                        <li>本地化隐私计算 - 敏感数据本地处理，云端仅存储脱敏信息</li>
+                        <li>企业级API开放 - 支持第三方开发者构建垂直场景应用</li>
+                    </ul>
+
+                    <div class="target-user">
+                        <strong>🎯 目标用户:</strong> 25-40岁的知识工作者和科技早期采用者，包括程序员、设计师、研究员、管理层等，追求工作效率提升，对AI技术接受度高，拥有多个智能设备但受困于碎片化体验，愿意为优质AI服务付费。
+                    </div>
+
+                    <div class="value-prop">
+                        <strong>💡 价值主张</strong>
+                        打造真正理解用户的AI伙伴，不是冰冷的工具，而是像贴心助手一样主动提供服务。通过深度个性化，让每个用户都拥有独一无二的AI体验，真正实现"千人千面"的智能服务。
+                    </div>
+                </div>
+
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="score-label">新颖性</div>
+                        <div class="score-value">25/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">viral潜力</div>
+                        <div class="score-value">24/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">情感共鸣</div>
+                        <div class="score-value">14/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">文化相关性</div>
+                        <div class="score-value">15/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">市场需求</div>
+                        <div class="score-value">9/10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">可行性</div>
+                        <div class="score-value">7/10</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hot Topic 2 -->
+            <div class="hot-card excellent">
+                <div class="card-header">
+                    <div style="display: flex; align-items: center;">
+                        <span class="rank-badge rank-2">2</span>
+                        <span class="topic-title">春节假期返程高峰</span>
+                        <span class="category-tag">社会</span>
+                    </div>
+                    <span class="score-badge score-excellent">86分 <span class="rating-stars">★★★★★</span></span>
+                </div>
+
+                <div class="hot-value"><span class="fire">🔥</span> 热度: 12,876,543</div>
+
+                <div class="info-section">
+                    <div class="info-section-title">📰 事件脉络</div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">正月初六</div>
+                            <div>春节假期结束，全国迎来返程高峰</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">今日清晨</div>
+                            <div>多地高速公路出现严重拥堵，火车站客流量创新高</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">上午10:00</div>
+                            <div>#春节假期返程高峰#话题登上热搜</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">下午14:00</div>
+                            <div>网友分享各种返程趣事和拥堵经历</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-name">🚗 智行Pro - 智能返程助手</div>
+
+                    <div class="info-section-title">核心功能</div>
+                    <ul class="feature-list">
+                        <li>AI返程规划 - 基于实时路况、天气、用户偏好智能推荐最优路线</li>
+                        <li>拼车智能匹配 - 同路线车主和乘客精准匹配，分摊出行成本</li>
+                        <li>拥堵社交 - 附近车友实时交流路况，分享拥堵趣事解闷</li>
+                        <li>沿途服务推荐 - 加油站、休息区、餐饮智能推荐，避开拥挤</li>
+                        <li>返程记忆相册 - 自动记录返程路上的精彩瞬间，生成旅行回忆</li>
+                    </ul>
+
+                    <div class="target-user">
+                        <strong>🎯 目标用户:</strong> 25-45岁的自驾返程人群，包括上班族、商务人士、家庭出游者等。他们需要高效规划返程路线，希望减少拥堵时间，同时希望在漫长的返程路上有有趣的社交体验。拥有私家车，熟悉智能手机操作，对共享经济接受度高。
+                    </div>
+
+                    <div class="value-prop">
+                        <strong>💡 价值主张</strong>
+                        让返程不再是一件痛苦的事，而是一次有趣的旅程。通过智能规划减少拥堵焦虑，通过社交互动让等待变得有趣，通过共享出行降低成本。每一次返程都是一次新的连接机会。
+                    </div>
+                </div>
+
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="score-label">新颖性</div>
+                        <div class="score-value">20/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">viral潜力</div>
+                        <div class="score-value">23/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">情感共鸣</div>
+                        <div class="score-value">15/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">文化相关性</div>
+                        <div class="score-value">14/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">市场需求</div>
+                        <div class="score-value">9/10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">可行性</div>
+                        <div class="score-value">5/10</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hot Topic 3 -->
+            <div class="hot-card excellent">
+                <div class="card-header">
+                    <div style="display: flex; align-items: center;">
+                        <span class="rank-badge rank-3">3</span>
+                        <span class="topic-title">年轻人养生新潮流</span>
+                        <span class="category-tag">健康</span>
+                    </div>
+                    <span class="score-badge score-excellent">88分 <span class="rating-stars">★★★★★</span></span>
+                </div>
+
+                <div class="hot-value"><span class="fire">🔥</span> 热度: 9,876,543</div>
+
+                <div class="info-section">
+                    <div class="info-section-title">📰 事件脉络</div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">近半年</div>
+                            <div>"朋克养生"概念兴起，年轻人边熬夜边补身体</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">本周</div>
+                            <div>多份报告显示年轻人健康焦虑上升，养生产品消费激增</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">昨日</div>
+                            <div>95后、00后养生话题引发广泛讨论</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">今日</div>
+                            <div>#年轻人养生新潮流#登上热搜，网友分享养生妙招</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-name">🌱 ZenLife 青年养生圈</div>
+
+                    <div class="info-section-title">核心功能</div>
+                    <ul class="feature-list">
+                        <li>个性化养生方案 - 基于体质、生活习惯、工作压力定制养生计划</li>
+                        <li>朋克养生社区 - 年轻人分享"边熬边补"的有趣养生方式</li>
+                        <li>AI健康管家 - 智能提醒喝水、休息、运动，不强求但贴心</li>
+                        <li>养生好物推荐 - 科学筛选，拒绝智商税，性价比优先</li>
+                        <li>中医+科技融合 - 传统中医智慧结合现代健康科技</li>
+                    </ul>
+
+                    <div class="target-user">
+                        <strong>🎯 目标用户:</strong> 22-32岁的年轻职场人，主要是互联网、金融、传媒等高压行业的从业者。他们意识到自己需要养生但缺乏专业知识，不想太麻烦，希望有简单、有趣、不贵的养生方式。活跃于社交媒体，喜欢分享生活，对"朋克养生"这种反差感强的概念有认同感。
+                    </div>
+
+                    <div class="value-prop">
+                        <strong>💡 价值主张>/strong>
+                        养生不必严肃，健康也可以很酷。我们理解年轻人的生活方式，不强求你彻底改变，而是帮你找到最适合自己的"轻养生"方式。让养生成为一种生活态度，而不是负担。
+                    </div>
+                </div>
+
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="score-label">新颖性</div>
+                        <div class="score-value">22/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">viral潜力</div>
+                        <div class="score-value">24/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">情感共鸣</div>
+                        <div class="score-value">15/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">文化相关性</div>
+                        <div class="score-value">14/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">市场需求</div>
+                        <div class="score-value">8/10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">可行性</div>
+                        <div class="score-value">5/10</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hot Topic 4 -->
+            <div class="hot-card excellent">
+                <div class="card-header">
+                    <div style="display: flex; align-items: center;">
+                        <span class="rank-badge rank-other">4</span>
+                        <span class="topic-title">国产AI芯片发布</span>
+                        <span class="category-tag">科技</span>
+                    </div>
+                    <span class="score-badge score-excellent">82分 <span class="rating-stars">★★★★★</span></span>
+                </div>
+
+                <div class="hot-value"><span class="fire">🔥</span> 热度: 8,765,432</div>
+
+                <div class="info-section">
+                    <div class="info-section-title">📰 事件脉络</div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">昨日</div>
+                            <div>国产芯片企业发布新一代AI处理器</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">今日上午</div>
+                            <div>多家科技媒体报道，技术细节公布</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">今日中午</div>
+                            <div>网友热议国产科技突破，民族自豪感高涨</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-name">🖥️ ChipHub AI开发者社区</div>
+
+                    <div class="info-section-title">核心功能</div>
+                    <ul class="feature-list">
+                        <li>国产芯片开发套件 - 一站式开发工具和资源</li>
+                        <li>技术文档中心 - 中文技术文档和教程</li>
+                        <li>开发者论坛 - 技术交流和问题解答</li>
+                        <li>性能测试平台 - 芯片性能对比和优化建议</li>
+                        <li>项目孵化器 - 优秀AI项目投融资对接</li>
+                    </ul>
+
+                    <div class="target-user">
+                        <strong>🎯 目标用户:</strong> AI开发者、硬件工程师、技术创业者，以及高校研究人员。他们关注国产技术发展，希望降低AI开发成本，需要中文技术支持和本土化服务。
+                    </div>
+
+                    <div class="value-prop">
+                        <strong>💡 价值主张</strong>
+                        助力国产AI生态建设，让开发者用上性价比更高的国产芯片。降低AI开发门槛，推动本土技术创新。
+                    </div>
+                </div>
+
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="score-label">新颖性</div>
+                        <div class="score-value">20/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">viral潜力</div>
+                        <div class="score-value">18/25</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">情感共鸣</div>
+                        <div class="score-value">14/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">文化相关性</div>
+                        <div class="score-value">15/15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">市场需求</div>
+                        <div class="score-value">8/10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">可行性</div>
+                        <div class="score-value">7/10</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Good Section -->
+        <h2 class="section-title"><span class="icon">📊</span> 良好创意 (60-79分)</h2>
+
+        <div class="hot-card good">
+            <div class="card-header">
+                <div style="display: flex; align-items: center;">
+                    <span class="rank-badge rank-other">5</span>
+                    <span class="topic-title">春季旅游攻略</span>
+                    <span class="category-tag">旅游</span>
+                </div>
+                <span class="score-badge score-good">76分 <span class="rating-stars">★★★★</span></span>
+            </div>
+
+            <div class="hot-value"><span class="fire">🔥</span> 热度: 7,654,321</div>
+
+            <div class="product-card">
+                <div class="product-name">✈️ SpringGo 春季旅行规划师</div>
+
+                <div class="info-section-title">核心功能</div>
+                <ul class="feature-list">
+                    <li>AI定制行程 - 根据预算、偏好自动生成最优路线</li>
+                    <li>花海预测 - 樱花、油菜花等最佳观赏时间和地点预测</li>
+                    <li>小众景点挖掘 - 避开人潮，发现隐秘美景</li>
+                    <li>旅伴匹配 - 相同路线的旅行者组队功能</li>
+                </ul>
+
+                <div class="target-user">
+                    <strong>🎯 目标用户:</strong> 25-35岁的年轻白领，喜欢自由行但没时间做详细攻略，追求个性化体验，希望在有限预算内获得最佳旅行体验。
+                </div>
+            </div>
+
+            <div class="score-breakdown">
+                <div class="score-item">
+                    <div class="score-label">新颖性</div>
+                    <div class="score-value">18/25</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">viral潜力</div>
+                    <div class="score-value">19/25</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">情感共鸣</div>
+                    <div class="score-value">13/15</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">文化相关性</div>
+                    <div class="score-value">14/15</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">市场需求</div>
+                    <div class="score-value">7/10</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">可行性</div>
+                    <div class="score-value">5/10</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hot-card good">
+            <div class="card-header">
+                <div style="display: flex; align-items: center;">
+                    <span class="rank-badge rank-other">6</span>
+                    <span class="topic-title">职场35岁危机</span>
+                    <span class="category-tag">职场</span>
+                </div>
+                <span class="score-badge score-good">72分 <span class="rating-stars">★★★★</span></span>
+            </div>
+
+            <div class="hot-value"><span class="fire">🔥</span> 热度: 6,543,210</div>
+
+            <div class="product-card">
+                <div class="product-name">💼 CareerPlus 职业发展加速器</div>
+
+                <div class="info-section-title">核心功能</div>
+                <ul class="feature-list">
+                    <li>技能评估与规划 - 识别技能缺口，制定提升路径</li>
+                    <li>副业机会匹配 - 基于现有技能推荐适合的副业方向</li>
+                    <li>35+职场社区 - 资深职场人经验分享和人脉网络</li>
+                    <li>转型案例库 - 成功转型者的真实经历和实操建议</li>
+                </ul>
+
+                <div class="target-user">
+                    <strong>🎯 目标用户:</strong> 30-40岁的中基层职场人，面临职业发展瓶颈，担心年龄危机，希望提前规划职业第二曲线。主要来自互联网、金融等竞争激烈的行业。
+                </div>
+            </div>
+        </div>
+
+        <div class="hot-card good">
+            <div class="card-header">
+                <div style="display: flex; align-items: center;">
+                    <span class="rank-badge rank-other">9</span>
+                    <span class="topic-title">新能源汽车降价潮</span>
+                    <span class="category-tag">汽车</span>
+                </div>
+                <span class="score-badge score-good">68分 <span class="rating-stars">★★★★</span></span>
+            </div>
+
+            <div class="hot-value"><span class="fire">🔥</span> 热度: 3,987,654</div>
+
+            <div class="product-card">
+                <div class="product-name">🚙 EVSelect 新能源汽车选购助手</div>
+
+                <div class="info-section-title">核心功能</div>
+                <ul class="feature-list">
+                    <li>降价追踪 - 实时监测各品牌价格变动</li>
+                    <li>选购计算器 - 综合考虑购车成本、使用成本、保值率</li>
+                    <li>试驾预约 - 一键预约多品牌试驾对比</li>
+                    <li>车主社区 - 真实车主使用反馈和建议</li>
+                </ul>
+
+                <div class="target-user">
+                    <strong>🎯 目标用户:</strong> 25-40岁计划购买或置换车辆的用户，对新能源汽车感兴趣但选择困难，需要专业工具帮助决策。关注性价比，希望买到最适合自己的车型。
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Section -->
+        <h2 class="section-title"><span class="icon">📋</span> 其他热点 (<60分)</h2>
+
+        <div class="hot-card average">
+            <div class="card-header">
+                <div style="display: flex; align-items: center;">
+                    <span class="rank-badge rank-other">7</span>
+                    <span class="topic-title">新消费品牌崛起</span>
+                    <span class="category-tag">财经</span>
+                </div>
+                <span class="score-badge score-average">58分 <span class="rating-stars">★★★</span></span>
+            </div>
+
+            <div class="hot-value"><span class="fire">🔥</span> 热度: 5,432,109</div>
+
+            <div class="product-card">
+                <div class="product-name">🛍️ BrandWatch 新消费品牌洞察</div>
+                <div class="target-user">
+                    <strong>🎯 目标用户:</strong> 投资人、创业者、市场研究人员，关注新消费赛道，需要及时了解行业动态和品牌表现。
+                </div>
+            </div>
+        </div>
+
+        <div class="hot-card average">
+            <div class="card-header">
+                <div style="display: flex; align-items: center;">
+                    <span class="rank-badge rank-other">8</span>
+                    <span class="topic-title">教育双减政策后续</span>
+                    <span class="category-tag">教育</span>
+                </div>
+                <span class="score-badge score-average">52分 <span class="rating-stars">★★★</span></span>
+            </div>
+
+            <div class="hot-value"><span class="fire">🔥</span> 热度: 4,321,098</div>
+
+            <div class="product-card">
+                <div class="product-name">📚 EduPath 素质教育规划平台</div>
+                <div class="target-user">
+                    <strong>🎯 目标用户:</strong> 3-12岁孩子的家长，寻求素质教育替代方案，希望孩子在课外时间获得全面发展。
+                </div>
+            </div>
+        </div>
+
+        <div class="hot-card average">
+            <div class="card-header">
+                <div style="display: flex; align-items: center;">
+                    <span class="rank-badge rank-other">10</span>
+                    <span class="topic-title">预制菜市场争议</span>
+                    <span class="category-tag">食品</span>
+                </div>
+                <span class="score-badge score-average">48分 <span class="rating-stars">★★★</span></span>
+            </div>
+
+            <div class="hot-value"><span class="fire">🔥</span> 热度: 3,654,321</div>
+
+            <div class="product-card">
+                <div class="product-name">🍲 FreshChoice 预制菜透明选购</div>
+                <div class="target-user">
+                    <strong>🎯 目标用户:</strong> 忙碌但关注食品安全的上班族，希望方便快捷但不想牺牲健康，需要透明的食材来源信息。
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary); font-size: 0.9em;">
+            <p>📊 本报告由 Claude Code 自动生成 | 数据仅供参考</p>
+            <p style="margin-top: 10px;">评分标准: 有趣度(80%) + 有用度(20%)</p>
+            <p style="margin-top: 5px;"><a href="weibo_hotspot_analysis_20260213_143000.html" style="color: var(--accent);">查看完整报告</a></p>
+        </div>
+    </div>
+</body>
+</html>

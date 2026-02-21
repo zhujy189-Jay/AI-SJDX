@@ -58,11 +58,32 @@ body {
     margin: 0 auto;
 }
 
+.banner-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: nowrap;
+}
+
+.banner-logo {
+    height: 40px;
+    width: auto;
+    flex-shrink: 0;
+    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+    transition: transform 0.3s ease;
+}
+
+.banner-logo:hover {
+    transform: scale(1.05);
+}
+
 .banner-title {
     font-size: 2.5rem;
     font-weight: 700;
-    margin-bottom: 1rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    margin: 0;
+    white-space: nowrap;
 }
 
 .banner-notification {
@@ -200,7 +221,7 @@ body {
     box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
 }
 
-/* 统计栏样式 */
+/* 统计栏样�?*/
 .statistics-section {
     background-color: white;
     border-radius: 12px;
@@ -359,7 +380,7 @@ body {
     font-size: 0.95rem;
     margin-bottom: 1rem;
     line-height: 1.5;
-    /* 限制显示3行内容 */
+    /* 限制显示3行内�?*/
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -580,7 +601,7 @@ textarea.form-control {
     padding: 1rem 0;
 }
 
-/* 空状态样式 */
+/* 空状态样�?*/
 .empty-state {
     text-align: center;
     padding: 4rem 2rem;
@@ -603,7 +624,7 @@ textarea.form-control {
     color: #bbb;
 }
 
-/* 响应式设计 */
+/* 响应式设�?*/
 @media (max-width: 768px) {
     .banner-title {
         font-size: 1.8rem;
@@ -664,3 +685,4 @@ textarea.form-control {
         padding: 1rem;
     }
 }
+

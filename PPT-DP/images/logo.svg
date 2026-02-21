@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+  <!-- 上海有AI 智惠全城 -->
+  <text x="10" y="30" font-family="Arial, sans-serif" font-size="16" fill="#333">上海有AI 智惠全城</text>
+  
+  <!-- 主标题 SHANGHAI AI -->
+  <text x="10" y="60" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#1a5276">SHANGHAI</text>
+  <text x="150" y="60" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#3498db">AI</text>
+  
+  <!-- 智云上海 -->
+  <text x="10" y="85" font-family="Arial, sans-serif" font-size="20" fill="#1a5276">智云上海</text>
+</svg>

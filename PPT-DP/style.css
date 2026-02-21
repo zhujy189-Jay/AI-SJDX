@@ -42,6 +42,18 @@ body {
     opacity: 0.9;
 }
 
+/* Logo样式 */
+.logo-container {
+    margin-bottom: 1rem;
+}
+
+.logo {
+    max-width: 250px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
 /* 主内容区域 */
 .main-content {
     flex: 1;
@@ -315,6 +327,10 @@ body {
 
     .subtitle {
         font-size: 1rem;
+    }
+
+    .logo {
+        max-width: 200px;
     }
 
     .panel-section {
